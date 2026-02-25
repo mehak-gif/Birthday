@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 29th Birthday Dawood</title>
+    <!-- Fonts: Luxury Pairing -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;700&family=Montserrat:wght@200;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gold: #d4af37;
+            --soft-glow: rgba(212, 175, 55, 0.3);
+            --bg-dark: #0a0a0b;
+            --glass: rgba(255, 255, 255, 0.03);
+            --text-main: #fcfcfc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, .luxury-font {
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 2px;
+        }
+
+        /* --- BACKGROUND PARTICLES --- */
+        #canvas-stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0b 100%);
+        }
+
+        /* --- SCREENS --- */
+        .screen {
+            min-height: 100vh;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* --- OPENING SCREEN --- */
+        #opening-screen h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--primary-gold);
+            text-shadow: 0 0 15px var(--soft-glow);
+        }
+
+        .typing-text {
+            font-size: 1.2rem;
+            min-height: 1.5em;
+            margin-bottom: 40px;
+            font-weight: 200;
+        }
+
+        .glow-btn {
+            padding: 15px 40px;
+            background: transparent;
+            border: 1px solid var(--primary-gold);
+            color: var(--primary-gold);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            box-shadow: 0 0 10px var(--soft-glow);
+            border-radius: 2px;
+        }
+
+        .glow-btn:hover {
+            background: var(--primary-gold);
+            color: black;
+            box-shadow: 0 0 30px var(--primary-gold);
+        }
+
+        /* --- SECTION 1: WELCOME --- */
+        .line-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1s ease;
+            margin: 15px 0;
+            font-size: 1.4rem;
+        }
+
+        /* --- SECTION 2: MEMORY CARDS --- */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+            margin-top: 40px;
+        }
+
+        .memory-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.4s ease, border-color 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .memory-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-gold);
+        }
+
+        .card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            color: var(--primary-gold);
+        }
+
+        .card-content {
+            display: none;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        /* --- SECTION 3: HEART GAME --- */
+        .heart-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .heart-item {
+            font-size: 3rem;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.2));
+        }
+
+        .heart-item:hover { transform: scale(1.3); }
+
+        .game-message {
+            margin-top: 30px;
+            font-style: italic;
+            height: 30px;
+            color: var(--primary-gold);
+        }
+
+        /* --- SECTION 4: COUNTDOWN --- */
+        .celebrate-title {
+            font-size: 4rem;
+            text-shadow: 0 0 20px var(--primary-gold);
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- FINAL MESSAGE --- */
+        .final-msg {
+            max-width: 600px;
+            line-height: 2;
+            font-weight: 200;
+        }
+
+        /* Mobile Friendliness */
+        @media (max-width: 768px) {
+            #opening-screen h1 { font-size: 2rem; }
+            .celebrate-title { font-size: 2.2rem; }
+            .line-reveal { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Music -->
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-17.mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="canvas-stars"></canvas>
+
+    <!-- 0. Opening Screen -->
+    <section id="opening-screen" class="screen active">
+        <h1 class="luxury-font">Level 29</h1>
+        <div id="typewriter" class="typing-text"></div>
+        <button class="glow-btn" onclick="startJourney()">Enter Experience</button>
+    </section>
+
+    <!-- 1. Emotional Welcome -->
+    <section id="welcome-screen" class="screen">
+        <div class="line-reveal">Some people enter life quietly...</div>
+        <div class="line-reveal">but slowly become someone special.</div>
+        <div class="line-reveal">Today is not just a birthday...</div>
+        <div class="line-reveal" style="color: var(--primary-gold);">It’s the celebration of YOU.</div>
+        <button class="glow-btn" style="margin-top: 50px;" onclick="nextScreen('memory-screen')">Discover More</button>
+    </section>
+
+    <!-- 2. Memory Journey -->
+    <section id="memory-screen" class="screen">
+        <h2 class="luxury-font" style="font-size: 2.5rem; margin-bottom: 30px;">Your Essence</h2>
+        <div class="card-container">
+            <div class="memory-card" onclick="revealCard(this)">
+                <div class="card-title">Your Smile</div>
+                <div class="card-content">A light that can brighten the darkest of days without even trying.</div>
+            </div>
+            <div class="memory-card" onclick="revealCard(this)">
+                <div class="card-title">Your Calm Nature</div>
+                <div class="card-content">In a world full of noise, you are the peace I always look for.</div>
+            </div>
+            <div class="memory-card" onclick="revealCard(this)">
+                <div class="card-title">Your Kind Heart</div>
+                <div class="card-content">You give so much of yourself to the world. It’s a beautiful thing to witness.</div>
+            </div>
+            <div class="memory-card" onclick="revealCard(this)">
+                <div class="card-title">The Comfort</div>
+                <div class="card-content">Being around you feels like the first breath of fresh air after a long rain.</div>
+            </div>
+            <div class="memory-card" onclick="revealCard(this)">
+                <div class="card-title">Someone Special</div>
+                <div class="card-content">At 29, you are at your most beautiful phase. We cherish every bit of you, Dawood.</div>
+            </div>
+        </div>
+        <button class="glow-btn" style="margin-top: 50px;" onclick="nextScreen('game-screen')">A Surprise Logic</button>
+    </section>
+
+    <!-- 3. Mini Game -->
+    <section id="game-screen" class="screen">
+        <h2 class="luxury-font">Unlock Dawood's Birthday Surprise</h2>
+        <p style="font-weight: 200; margin-top: 10px;">Click the hearts to reveal hidden thoughts...</p>
+        <div class="heart-grid">
+            <span class="heart-item" onclick="revealGameMsg('You make life peaceful ❤️', this)">❤️</span>
+            <span class="heart-item" onclick="revealGameMsg('You are genuinely rare ✨', this)">❤️</span>
+            <span class="heart-item" onclick="revealGameMsg('Your presence feels like home 🏠', this)">❤️</span>
+            <span class="heart-item" onclick="revealGameMsg('You deserve endless happiness 🎈', this)">❤️</span>
+            <span class="heart-item" onclick="revealGameMsg('You matter more than you know 🤍', this)">❤️</span>
+        </div>
+        <div id="game-display" class="game-message"></div>
+        <button id="final-btn" class="glow-btn" style="display:none; margin-top: 40px;" onclick="nextScreen('celebration-screen')">The Big Moment</button>
+    </section>
+
+    <!-- 4. Birthday Celebration -->
+    <section id="celebration-screen" class="screen">
+        <h1 class="celebrate-title luxury-font">HAPPY 29th BIRTHDAY<br>DAWOOD</h1>
+        <div class="final-msg" style="margin-top: 40px;">
+            <p class="fade-in-text">"Some people become memories…</p>
+            <p class="fade-in-text">but you became a feeling."</p><br>
+            <p class="fade-in-text">Thank you for existing.</p>
+            <p class="fade-in-text">Thank you for being you.</p><br>
+            <p class="fade-in-text">May your life always stay calm, beautiful,</p>
+            <p class="fade-in-text">and full of happiness.</p><br>
+            <p class="fade-in-text" style="color: var(--primary-gold);">You are truly special.</p>
+        </div>
+        <div class="luxury-font" style="margin-top: 60px; font-size: 0.8rem; letter-spacing: 5px;">MADE WITH LOVE 🤍</div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        // --- 1. Star Background Logic ---
+        const canvas = document.getElementById('canvas-stars');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5;
+                this.speed = Math.random() * 0.05;
+            }
+            draw() {
+                ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            update() {
+                this.y -= this.speed;
+                if (this.y < 0) this.y = canvas.height;
+            }
+        }
+
+        function initStars() {
+            for (let i = 0; i < 150; i++) stars.push(new Star());
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(s => { s.draw(); s.update(); });
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        initStars();
+        animateStars();
+
+        // --- 2. Typewriter Logic ---
+        const words = ["A journey made especially for Dawood...", "Level 29 awaits you."];
+        let wordIndex = 0;
+        let charIndex = 0;
+        const target = document.getElementById("typewriter");
+
+        function type() {
+            if (charIndex < words[wordIndex].length) {
+                target.textContent += words[wordIndex].charAt(charIndex);
+                charIndex++;
+                setTimeout(type, 100);
+            }
+        }
+
+        window.onload = () => setTimeout(type, 1000);
+
+        // --- 3. Navigation & Audio ---
+        function startJourney() {
+            document.getElementById('bg-music').play().catch(() => console.log("User must interact first"));
+            nextScreen('welcome-screen');
+            revealLines();
+        }
+
+        function nextScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const next = document.getElementById(id);
+            next.style.display = 'flex';
+            setTimeout(() => next.classList.add('active'), 50);
+
+            if(id === 'celebration-screen') {
+                triggerCelebration();
+            }
+        }
+
+        function revealLines() {
+            const lines = document.querySelectorAll('.line-reveal');
+            lines.forEach((line, i) => {
+                setTimeout(() => {
+                    line.style.opacity = "1";
+                    line.style.transform = "translateY(0)";
+                }, i * 1200);
+            });
+        }
+
+        function revealCard(el) {
+            const content = el.querySelector('.card-content');
+            content.style.display = 'block';
+            el.style.borderColor = "var(--primary-gold)";
+        }
+
+        let heartClicks = 0;
+        function revealGameMsg(msg, el) {
+            document.getElementById('game-display').textContent = msg;
+            el.style.opacity = "0.3";
+            el.style.pointerEvents = "none";
+            heartClicks++;
+            if(heartClicks >= 5) {
+                document.getElementById('final-btn').style.display = 'inline-block';
+            }
+        }
+
+        function triggerCelebration() {
+            const duration = 15 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+
+                const particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
